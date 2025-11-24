@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>تطبيق مهام — تصميم معاصر</title>
+  <style>
+    :root{
+      --bg-1: #0f172a; /* dark navy */
+      --bg-2: #0b1220;
+      --card: rgba(255,255,255,0.07);
+      --accent: linear-gradient(90deg,#7c3aed,#06b6d4);
+      --glass: rgba(255,255,255,0.06);
+      --muted: rgba(255,255,255,0.65);
+      --success: #10b981;
+      --danger: #ef4444;
+      --glass-border: rgba(255,255,255,0.08);
+    }
+
+    /* Reset */
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family: 'Inter', Tahoma, sans-serif;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(124,58,237,0.12), transparent 10%),
+                  radial-gradient(800px 400px at 90% 90%, rgba(6,182,212,0.08), transparent 10%),
+                  linear-gradient(180deg,var(--bg-1),var(--bg-2));
+      color: #fff;
+      -webkit-font-smoothing:antialiased;
+      padding:28px;
+      direction:rtl;
+    }
+
+    .wrap{
+      max-width:760px;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns: 1fr 360px;
+      gap:22px;
+      align-items:start;
+    }
+
+    /* Card */
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(8px) saturate(120%);
+      border-radius:14px;
+      padding:18px;
+      box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+      animation: slideUp .5s ease;
+    }
+
+    @keyframes slideUp{ from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none} }
+
+    header h1{ margin:0; font-size:20px; letter-spacing:0.2px }
+    header p{ margin:6px 0 0; color:var(--muted); font-size:13px }
+
+    /* Input area */
+    .new-row{ display:flex; gap:10px; margin-top:14px }
+    .txt{
+      flex:1; padding:12px 14px; border-radius:12px; border:none; outline:none;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      color: #fff; font-size:15px; box-shadow: inset 0 -1px 0 rgba(255,255,255,0.02);
+      transition: transform .12s ease;
+    }
+    .txt:focus{ transform: translateY(-2px); box-shadow: 0 8px 30px rgba(2,6,23,0.6); }
+
+    .btn{
+      padding:0 14px; border-radius:12px; min-height:44px; border:none; cursor:pointer; font-weight:600;
+      background-image: var(--accent); color:#fff; box-shadow: 0 6px 18px rgba(12,10,60,0.5); transition: transform .12s ease, opacity .12s;
+    }
+    .btn:active{ transform: translateY(1px); }
+
+    /* Tasks list */
+    .list{ margin-top:14px; display:flex; flex-direction:column; gap:10px; }
+
+    .task{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:12px; border-radius:12px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.03);
+      transform-origin: center right;
+      transition: transform .18s cubic-bezier(.2,.9,.2,1), box-shadow .18s, background .18s;
+      position:relative; overflow:hidden;
+    }
+
+    .task:hover{ transform: translateY(-6px) scale(1.005); box-shadow: 0 10px 30px rgba(2,6,23,0.6); }
+
+    .task.enter{ animation: enterTask .28s ease; }
+    @keyframes enterTask{ from{opacity:0; transform:translateX(18px) scale(.98)} to{opacity:1; transform:none} }
+
+    .task.removing{ animation: removeTask .28s ease forwards; }
+    @keyframes removeTask{ to{ opacity:0; transform:translateX(40px) scale(.92);} }
+
+    .left{ display:flex; align-items:center; gap:12px; min-width:0 }
+    .circle{
+      width:44px; height:44px; border-radius:10px; display:inline-grid; place-items:center;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.03);
+      cursor:pointer; transition: transform .15s;
+    }
+    .circle:active{ transform:scale(.98) }
+
+    .title{ font-size:15px; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+    .meta{ font-size:12px; color:var(--muted) }
+
+    .actions{ display:flex; gap:8px; align-items:center }
+    .icon-btn{ width:38px; height:38px; border-radius:10px; display:inline-grid; place-items:center; cursor:pointer; border:none; background:transparent; transition: background .12s, transform .12s }
+    .icon-btn:hover{ background: rgba(255,255,255,0.03); transform:translateY(-2px) }
+
+    /* Done state */
+    .done .title{ text-decoration:line-through; color: rgba(255,255,255,0.6) }
+    .done .circle{ border-color: rgba(16,185,129,0.8); box-shadow: 0 6px 18px rgba(16,185,129,0.08) }
+
+    /* Right panel */
+    .side{
+      position:sticky; top:28px; height:fit-content; align-self:start; padding:18px; border-radius:12px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.03);
+    }
+    .muted{ color:var(--muted); font-size:13px }
+
+    /* Inline edit */
+    .editInput{ padding:10px 12px; border-radius:10px; border:none; outline:none; width:100%; font-size:15px; }
+
+    /* small screens */
+    @media (max-width:880px){ .wrap{ grid-template-columns:1fr; padding:0 12px } .side{ order:2 } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <header>
+        <h1>قائمة مهام — واجهة معاصرة</h1>
+        <p class="muted">اضف، عدل، احذف — تجربة تفاعلية وسلسة.</p>
+      </header>
+
+      <div class="new-row">
+        <input id="taskInput" class="txt" placeholder="أضف مهمة ثم اضغط Enter" autofocus />
+        <button id="addBtn" class="btn">إضافة</button>
+      </div>
+
+      <div style="margin-top:12px; display:flex; gap:10px; align-items:center">
+        <input id="searchInput" class="txt" placeholder="ابحث عن مهمة..." oninput="renderTasks()" style="padding:10px;" />
+        <div style="min-width:120px; text-align:center; color:var(--muted); font-size:13px">المخزن محلياً</div>
+      </div>
+
+      <div class="list" id="taskList"></div>
+    </div>
+
+    <aside class="side">
+      <h3 style="margin:0 0 8px">عن التطبيق</h3>
+      <p class="muted">هذا تصميم عصري يعتمد على زجاجي خفيف و تدرجات لونية. اضغط على الدائرة لتع-mark المهمة كمكتملة، و على قلم لتعديلها مباشرة في المكان.</p>
+      <div style="height:12px"></div>
+      <div style="display:flex; gap:8px; margin-top:8px">
+        <button class="icon-btn" onclick="clearAll()" title="مسح الكل">🧹</button>
+        <button class="icon-btn" onclick="exportJSON()" title="تصدير JSON">⬇️</button>
+        <label class="icon-btn" style="cursor:pointer" title="استيراد JSON">
+          ⬆️
+          <input type="file" id="importFile" accept="application/json" style="display:none" />
+        </label>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // --- Data ---
+    let tasks = JSON.parse(localStorage.getItem('tasks_v3') || '[]');
+
+    const listEl = document.getElementById('taskList');
+    const inputEl = document.getElementById('taskInput');
+    const addBtn = document.getElementById('addBtn');
+    const searchEl = document.getElementById('searchInput');
+    const importFile = document.getElementById('importFile');
+
+    // helpers
+    const save = () => localStorage.setItem('tasks_v3', JSON.stringify(tasks));
+
+    function createTaskElement(task){
+      const el = document.createElement('div');
+      el.className = 'task enter' + (task.done ? ' done' : '');
+      el.dataset.id = task.id;
+
+      // left: circle + text
+      const left = document.createElement('div'); left.className='left';
+      const circle = document.createElement('button'); circle.className='circle';
+      circle.innerHTML = task.done ? checkSVG() : boxSVG();
+      circle.onclick = () => toggleDone(task.id);
+
+      const txtWrap = document.createElement('div'); txtWrap.style.minWidth='0';
+      const title = document.createElement('div'); title.className='title'; title.title = task.text;
+      title.textContent = task.text;
+      title.onclick = () => toggleDone(task.id);
+
+      // inline edit on double click
+      title.ondblclick = () => startInlineEdit(el, task.id);
+
+      const meta = document.createElement('div'); meta.className='meta'; meta.textContent = new Date(task.id).toLocaleString();
+
+      txtWrap.appendChild(title); txtWrap.appendChild(meta);
+      left.appendChild(circle); left.appendChild(txtWrap);
+
+      // actions
+      const actions = document.createElement('div'); actions.className='actions';
+
+      const editBtn = document.createElement('button'); editBtn.className='icon-btn'; editBtn.title='تعديل'; editBtn.innerHTML = pencilSVG();
+      editBtn.onclick = () => startInlineEdit(el, task.id);
+
+      const delBtn = document.createElement('button'); delBtn.className='icon-btn'; delBtn.title='حذف'; delBtn.innerHTML = trashSVG();
+      delBtn.onclick = () => removeWithAnimation(el, task.id);
+
+      actions.appendChild(editBtn); actions.appendChild(delBtn);
+
+      el.appendChild(left); el.appendChild(actions);
+      return el;
+    }
+
+    function renderTasks(){
+      const q = (searchEl.value || '').toLowerCase();
+      listEl.innerHTML = '';
+      tasks.filter(t => (t.text || '').toLowerCase().includes(q)).forEach(t => {
+        listEl.appendChild(createTaskElement(t));
+      });
+    }
+
+    // add
+    function addTask(){
+      const v = (inputEl.value || '').trim(); if(!v) return;
+      const t = { id: Date.now(), text: v, done:false };
+      tasks.unshift(t); save();
+      inputEl.value='';
+      const node = createTaskElement(t);
+      listEl.prepend(node);
+      // tiny pulse
+      node.animate([{transform:'scale(.98)'},{transform:'scale(1)'}],{duration:180});
+    }
+
+    addBtn.onclick = addTask;
+    inputEl.addEventListener('keydown', e=>{ if(e.key==='Enter') addTask(); });
+
+    // toggle done
+    function toggleDone(id){ tasks = tasks.map(t=> t.id===id? {...t,done:!t.done}: t); save(); renderTasks(); }
+
+    // delete with animation
+    function removeWithAnimation(el, id){ el.classList.add('removing'); setTimeout(()=>{ tasks = tasks.filter(t=>t.id!==id); save(); renderTasks(); }, 250); }
+
+    // clear all
+    function clearAll(){ if(confirm('مسح كل المهام؟')){ tasks=[]; save(); renderTasks(); } }
+
+    // export/import JSON
+    function exportJSON(){ const b = new Blob([JSON.stringify(tasks,null,2)],{type:'application/json'}); const url = URL.createObjectURL(b); const a=document.createElement('a'); a.href=url; a.download='tasks.json'; a.click(); URL.revokeObjectURL(url); }
+    function importJSONFile(file){ if(!file) return; const r=new FileReader(); r.onload = e=>{ try{ const parsed = JSON.parse(e.target.result); if(Array.isArray(parsed)) { tasks = parsed; save(); renderTasks(); } else alert('الملف غير صالح'); }catch(err){ alert('فشل استيراد الملف'); } }; r.readAsText(file); }
+
+    importFile.addEventListener('change', e=> importJSONFile(e.target.files[0]));
+
+    // inline edit
+    function startInlineEdit(container, id){
+      const task = tasks.find(t=>t.id===id); if(!task) return;
+      const titleEl = container.querySelector('.title');
+      const input = document.createElement('input'); input.className='editInput'; input.value = task.text;
+
+      // replace title with input
+      titleEl.replaceWith(input); input.focus(); input.select();
+
+      function commit(){ const v = input.value.trim(); if(v){ tasks = tasks.map(t=> t.id===id? {...t, text:v}: t); save(); renderTasks(); } else { alert('نص المهمة فارغ'); }
+      }
+      function cancel(){ renderTasks(); }
+
+      input.addEventListener('keydown', e=>{ if(e.key==='Enter'){ commit(); } else if(e.key==='Escape'){ cancel(); } });
+      input.addEventListener('blur', commit);
+    }
+
+    // SVG helpers
+    function boxSVG(){ return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="4" stroke="white" stroke-opacity="0.6" stroke-width="1.4"/></svg>`; }
+    function checkSVG(){ return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="4" fill="#10b981"/><path d="M7 12.5l2.5 2.5L17 8" stroke="#052e1f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+    function pencilSVG(){ return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 21l3-1 11-11 1-3-3 1-11 11-1 3z" stroke="white" stroke-opacity="0.9" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+    function trashSVG(){ return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 6h18" stroke="white" stroke-opacity="0.9" stroke-width="1.2" stroke-linecap="round"/><path d="M8 6v12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V6" stroke="white" stroke-opacity="0.9" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 6V4a2 2 0 0 1 2-2h0a2 2 0 0 1 2 2v2" stroke="white" stroke-opacity="0.9" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+
+    // init buttons
+    document.getElementById('addBtn').addEventListener('click', addTask);
+    document.getElementById('searchInput').addEventListener('input', renderTasks);
+    document.querySelector('.side .icon-btn[title="مسح الكل"]').addEventListener('click', clearAll);
+    document.querySelector('.side .icon-btn[title="تصدير JSON"]').addEventListener('click', exportJSON);
+
+    // initial render
+    renderTasks();
+  </script>
+</body>
+</html>
